@@ -1,5 +1,5 @@
 #!/bin/bash
-# 抓一篇 arXiv 论文到 related_work/，PDF 和 LaTeX 源码都下，并自动清洗源码。
+# 抓一篇 arXiv 论文到 related_work/ 或 anchor/，PDF 和 LaTeX 源码都下，并自动清洗源码。
 #
 #   ./fetch-paper.sh 2301.11305 detectgpt-zero-shot-curvature
 #   ./fetch-paper.sh 2301.11305                    # 不给 slug 就用 arXiv ID 当目录名
@@ -9,23 +9,38 @@
 
 set -euo pipefail
 
-ID="${1:?用法: fetch-paper.sh <arxiv-id> [slug]}"
+ID="${1:?用法: fetch-paper.sh <arxiv-id> [slug|--anchor]}"
 SLUG="${2:-$ID}"
-DEST="related_work/$SLUG"
+if [[ $SLUG == --anchor ]]; then
+  DEST=anchor
+  if [[ -e $DEST/paper.pdf || -e $DEST/source ]]; then
+    echo "已有锚点材料，保留原文件。更换前请先确认并归档。" >&2
+    exit 1
+  fi
+else
+  [[ $SLUG != /* && $SLUG != *..* && $SLUG != *\\* ]] || exit 1
+  DEST="related_work/$SLUG"
+fi
 UA="research-workflow/1.0 (academic use)"
 
-mkdir -p "$DEST/source"
+mkdir -p "$DEST"
 
 echo "▸ $ID → $DEST"
 
 # --- PDF ---
 if [ ! -s "$DEST/paper.pdf" ]; then
-  curl -sL -A "$UA" --max-time 180 "https://arxiv.org/pdf/$ID" -o "$DEST/paper.pdf"
+  pdf=$(mktemp "$DEST/.paper.XXXXXXXX")
+  trap 'rm -f -- "$pdf"' EXIT
+  curl -fsSL -A "$UA" --max-time 180 "https://arxiv.org/pdf/$ID" -o "$pdf"
+  [[ $(head -c 5 "$pdf") == %PDF- ]] || { echo "无效的 PDF 响应" >&2; exit 1; }
+  mv "$pdf" "$DEST/paper.pdf"
+  trap - EXIT
   sleep 3   # arXiv 要求礼貌抓取，别去掉
 fi
 [ -s "$DEST/paper.pdf" ] || { echo "  ✗ PDF 下载失败"; exit 1; }
 
 # --- LaTeX 源码 ---
+mkdir -p "$DEST/source"
 BLOB=$(mktemp)
 curl -sL -A "$UA" --max-time 180 "https://arxiv.org/e-print/$ID" -o "$BLOB" || true
 sleep 3

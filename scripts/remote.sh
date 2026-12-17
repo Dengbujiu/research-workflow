@@ -42,7 +42,7 @@ case $action in
     for path in "$@"; do
       [[ $path =~ ^[A-Za-z0-9_][A-Za-z0-9_./-]*$ && $path != *..* ]] || die "Invalid path: $path"
       case "$path/" in
-        related_work/*|DataSet/*|checkpoints/*|logs/*|outputs/*) die "Excluded: $path";;
+        anchor/*|ideas/*|related_work/*|DataSet/*|checkpoints/*|logs/*|outputs/*) die "Excluded: $path";;
       esac
     done
     sha=$(git rev-parse --verify HEAD)

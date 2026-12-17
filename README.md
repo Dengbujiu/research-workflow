@@ -1,87 +1,56 @@
 # research-workflow
 
-> A Claude Code skill that organizes a research project into a fixed file structure,
-> so both you and every fresh agent window know where to read context and where to
-> write results. **中文说明在下面。**
+用一篇锚点论文启动研究，在本地读文献、讨论想法，可选用 SSH 在远程服务器做实验。研究方向和限制由每个项目单独确定。
 
-用 Agent 协作做科研的项目工作流，做成了 Claude Code skill。
+## 安装与使用
 
-核心想法很简单：**科研项目里人和 Agent 的协作，靠一套固定的文件结构来承载**——
-每个文档职责单一，每个新开的 Agent 窗口都知道先读什么、往哪写。
-
-## Codex 本地阅读与远程训练
-
-在 Git Bash 中安装定制分支（已有同名技能时先备份）
+首次安装可在 Bash 或 Windows Git Bash 运行以下命令。已有同名技能时先核对本地修改。
 
 ```bash
 git clone -b feature/remote-research https://github.com/Dengbujiu/research-workflow.git ~/.codex/skills/research-workflow
 ```
 
-在科研项目中直接对 Codex 说
+Claude Code 用户将目标目录换成 `~/.claude/skills/research-workflow`。在 Codex 中可以直接说
 
-- $research-workflow 精读本地论文，整理复现条件，先不连接服务器。
-- $research-workflow 使用 SSH 别名 lab-gpu 和目录 /srv/projects/vision 检查环境，列出要同步的文件。
-- $research-workflow 同步已提交的 train.sh、src 和 configs，启动 vision-base-s42，记录版本。
-- $research-workflow 查看 vision-base-s42 状态，结束后取回指标并更新实验记录和交接文档。
+> $research-workflow 在当前项目初始化科研工作流。先和我讨论研究主线、锚点论文、硬性限制和偏好，未确定的先留着。
 
-详见[远程操作指南](references/remote.md)。状态查询和回传按需执行，没有常驻监控程序。
-
-## Claude Code 安装
+已有项目直接说「读交接，接着上次做」。手动建目录可用下面的命令，重复运行只补缺。已存在的 AGENTS.md、交接、评测记录和 .gitignore 会保留，旧项目需核对已有约定及忽略规则。
 
 ```bash
-git clone -b feature/remote-research https://github.com/Dengbujiu/research-workflow.git ~/.claude/skills/research-workflow
+rw="$HOME/.codex/skills/research-workflow/scripts"
+bash "$rw/init-project.sh" .
+# 下载锚点或相关文献，替换为实际 arXiv 编号
+bash "$rw/fetch-paper.sh" 2301.11305 --anchor
+bash "$rw/fetch-paper.sh" 1706.03762 attention
 ```
 
-Cursor 用户放 `~/.cursor/skills/` 或 `.agents/skills/`。
+## 五个阶段
 
-装完对 Claude 说「开个新坑做 X」，它会问你三个问题（项目名、目标、领域术语），
-然后把整套结构建好。
+| 阶段 | 工作与记录 |
+|---|---|
+| 锚点精读 | 在 anchor/notes.md 中区分原文、推断和实测，标明出处 |
+| 调研与复现 | 通过 related_work/matrix.md 对比各领域工作，复现报告放在 复现/ |
+| 头脑风暴 | brainstorm.md 记讨论和决定，ideas/index.md 分开管理主线和独立储备，成熟想法再建卡片 |
+| 实验验证 | dataset.md 记数据，experiment/evaluation.md 定口径，experiment/results.md 追加全部结果 |
+| 论文撰写 | 在 paper/ 中整理文稿和图表，逐项核对贡献与证据 |
 
-## 文件结构
+阶段可以并行或回退。新会话先读 AGENTS.md 和 handoff.md，有进展就更新交接。
 
-```
-你的项目/
-├── AGENTS.md              项目总纲：在做什么、硬规矩 —— 每个新窗口第一个读
-├── handoff.md             进度交接 —— 每个窗口结束前更新，下一个窗口靠它接上
-├── brainstorm.md          问题和假设的讨论记录，倒序
-├── related_work/          文献，每篇 paper.pdf + source/
-├── 复现/                   baseline 复现 + 复现报告
-├── experiment/
-│   ├── results.md         每版实验一行，不覆盖不删
-│   └── evaluation.md      标准化测评，防止临时挑指标
-└── DataSet/ + dataset.md  数据和处理说明
-```
+默认共同探索（C）。可以说「切到 A，先听我提想法」或「切到 B，主动提几个备选」。优先改进锚点（P0），再看主线内的其他问题（P1）。偏离方向的灵感保留在储备区。默认单 Agent，必要时可说「请另一个 Agent 独立审阅这个方案」。
 
-## 两个脚本
+## 远程实验
 
-**建骨架**（幂等，已有文件不覆盖）：
+按[远程指南](references/remote.md)配置项目独立的 SSH 别名与路径，检查 GPU、同步指定的已提交代码、用 tmux 运行，按需查询和回传。没有常驻监控。示例请求如下。
 
-```bash
-bash ~/.claude/skills/research-workflow/scripts/init-project.sh ~/Code/my-paper
-```
+> $research-workflow 使用 SSH 别名 lab-gpu 和目录 /srv/projects/vision 检查环境，先不训练。
 
-**抓论文**（PDF + LaTeX 源码都下，源码自动清洗——隔离作者打包进来的旧稿、剥掉注释掉的正文）：
+> $research-workflow 同步 train.sh、src 和 configs，启动 vision-base-s42。记录版本和任务状态。
 
-```bash
-bash ~/.claude/skills/research-workflow/scripts/fetch-paper.sh 2301.11305 detectgpt
-```
+> $research-workflow 查询 vision-base-s42，结束后取回指标，更新实验记录和交接。
 
-## 工作节奏
+## 离线测试
 
-```
-抓文献 → 复现关键 baseline → 提假设 → 跑实验 → （循环）
-```
-
-复现放在提假设之前：论文只报平均值和成功配置，
-真正的问题往往在自己跑一遍才看得见的地方。
-
-## 内置的几条警示
-
-- 效果突然变好，先查数据泄漏（split 是不是按样本分了）
-- verify 中间过程，不只是看代码——小问题都藏在输入输出的处理里
-- 每一版实验都命名、都留着，失败的也留
-- 测评照 `evaluation.md` 走，不临时挑指标
-- 上下文快满就更新 `handoff.md`，别硬撑到被截断
+在仓库根目录运行 `bash tests/project.sh` 和 `bash tests/remote.sh`。测试使用临时项目及模拟下载、SSH 和 tmux，不连接真实服务器。
 
 ## License
 

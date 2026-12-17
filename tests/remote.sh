@@ -26,12 +26,16 @@ echo training
 echo '{"score":1}' > "$RUN_DIR/metrics.json"
 exit 7
 EOF
-mkdir related_work
+mkdir related_work anchor ideas
+echo local > anchor/notes.md
+echo local > ideas/index.md
 echo private > related_work/note
-git add train.sh related_work
+git add train.sh related_work anchor ideas
 git -c user.name=Test -c user.email=test@example.invalid commit -qm initial
 reject sync ../test train.sh
 reject sync unsafe related_work
+reject sync notes train.sh anchor
+reject sync private train.sh ideas/index.md
 run sync baseline train.sh
 test ! -e server/runs/baseline/code/related_work
 reject sync baseline train.sh

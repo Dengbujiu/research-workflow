@@ -11,11 +11,11 @@ set -euo pipefail
 DEST="${1:?用法: init-project.sh <项目目录>}"
 TPL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../assets/templates" && pwd)"
 
-mkdir -p "$DEST"/{related_work,复现,experiment,DataSet}
+mkdir -p "$DEST"/{anchor,related_work,ideas,复现,experiment,DataSet,paper}
 cd "$DEST"
 
 put() { # $1=模板名 $2=目标路径
-  if [ -e "$2" ]; then
+  if [ -e "$2" ] || [ -L "$2" ]; then
     echo "  ·  $2  已存在，跳过"
   else
     cp "$TPL/$1" "$2"
@@ -27,6 +27,9 @@ put AGENTS.md      AGENTS.md
 put handoff.md     handoff.md
 put brainstorm.md  brainstorm.md
 put dataset.md     dataset.md
+put notes.md       anchor/notes.md
+put matrix.md      related_work/matrix.md
+put index.md       ideas/index.md
 put results.md     experiment/results.md
 put evaluation.md  experiment/evaluation.md
 
@@ -34,6 +37,9 @@ put evaluation.md  experiment/evaluation.md
 if [ ! -e .gitignore ]; then
   cat > .gitignore <<'EOF'
 DataSet/
+anchor/paper.pdf
+anchor/source/
+.research-local/
 related_work/*/paper.pdf
 related_work/*/source/
 experiment/*/checkpoints/
@@ -43,24 +49,15 @@ experiment/*/*.pt
 __pycache__/
 EOF
   echo "  +  .gitignore"
+else
+  echo "  ·  保留已有 .gitignore，请核对论文、数据和 .research-local/ 的忽略规则。"
 fi
 
 cat <<EOF
 
 骨架建好了：$(pwd)
 
-下一步按顺序：
-
-  1. 填 AGENTS.md 的 {{占位符}} —— 尤其是「核心主张」那一条，
-     那是整个项目的锚，Agent 靠它判断什么该做什么不该做
-
-  2. 抓文献：
-       bash $(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fetch-paper.sh <arxiv-id> <目录名>
-
-  3. **先复现再找问题** —— 挑两三篇有开源代码的跑通，写 复现/<方法>/复现报告.md
-     论文只报平均和成功配置，卡在哪、哪个 setting 崩了，只有自己跑才看得见
-
-  4. 复现跑完之后再进 brainstorm.md 提假设
-
-每个窗口结束前更新 handoff.md。
+在 AGENTS.md 中记录确认过的主线、锚点和研究限制，未知项记为待定。
+已有项目先读 handoff.md，按当前任务继续。精读、调研、复现和讨论可以并行。
+有进展时更新 handoff.md。
 EOF
