@@ -38,6 +38,22 @@ bash "$rw/fetch-paper.sh" 1706.03762 attention
 
 默认共同探索（C）。可以说「切到 A，先听我提想法」或「切到 B，主动提几个备选」。优先改进锚点（P0），再看主线内的其他问题（P1）。偏离方向的灵感保留在储备区。默认单 Agent，必要时可说「请另一个 Agent 独立审阅这个方案」。
 
+## 按需生成记录
+
+在已初始化的项目根目录运行 `bash "$rw/new-record.sh" 参数`。只在需要记录实际内容时创建，随后结合已有材料填写。已有记录先读再补，保留原文与引用。按任务裁剪不适用的栏目，缺失证据标为待核实。手动管理的项目可直接参考相应模板。
+
+| 记录 | 参数示例 | 项目路径 |
+|---|---|---|
+| [锚点精读](assets/templates/anchor-notes.md) | `anchor` | anchor/notes.md |
+| [普通论文笔记](assets/templates/notes.md) | `notes P001` | related_work/P001/notes.md |
+| [文献矩阵](assets/templates/matrix.md) | `matrix` | related_work/matrix.md |
+| [基线复现](assets/templates/reproduction.md) | `reproduction baseline` | 复现/baseline.md |
+| [成熟想法](assets/templates/idea.md) | `idea I001` | ideas/I001.md |
+| [实验方案、执行和分析](assets/templates/experiment.md) | `experiment E001` | experiment/E001.md |
+| [论文叙事和大纲](assets/templates/paper.md) | `paper` | paper/outline.md |
+
+编号和名称按项目替换，论文目录名沿用下载时的名称。每次实验简要追加到 results.md，需要详细设计或分析时才生成实验文档。同一实验后续进展写回原文档。
+
 ## 远程实验
 
 按[远程指南](references/remote.md)配置项目独立的 SSH 别名与路径，检查 GPU、同步指定的已提交代码、用 tmux 运行，按需查询和回传。没有常驻监控。示例请求如下。

@@ -23,6 +23,22 @@ description: 协助科研项目初始化、锚点论文精读、跨领域文献�
 4. **实验验证**。先做能区分竞争解释的低成本实验，再按结果扩大对比或补消融。按 `experiment/evaluation.md` 固定口径，改动要留版本和理由。异常提升先查泄漏和实现。把版本、种子、配置、日志位置和结论追加到 `experiment/results.md`，包括失败与作废记录。区分支持、反对和证据不足，必要时回到讨论。
 5. **论文撰写**。在 `paper/` 按问题、方法、结果与局限组织论文。逐条核对贡献与最近工作、引文与原文、数字与运行记录、图表与生成脚本。只写证据支持的范围，缺证据就标待验证或补实验。不得虚构文献、数据、评审或结果。
 
+## 按需生成记录
+
+在已初始化的项目根目录运行 `bash "<技能目录>/scripts/new-record.sh" 参数`。只在需要记录实际内容时创建，随后结合已有材料填写。已有记录先读再补，保留原文与引用。按任务裁剪不适用的栏目，缺失证据标为待核实。手动管理的项目可直接参考相应模板。
+
+| 记录 | 参数示例 | 项目路径 |
+|---|---|---|
+| [锚点精读](assets/templates/anchor-notes.md) | `anchor` | anchor/notes.md |
+| [普通论文笔记](assets/templates/notes.md) | `notes P001` | related_work/P001/notes.md |
+| [文献矩阵](assets/templates/matrix.md) | `matrix` | related_work/matrix.md |
+| [基线复现](assets/templates/reproduction.md) | `reproduction baseline` | 复现/baseline.md |
+| [成熟想法](assets/templates/idea.md) | `idea I001` | ideas/I001.md |
+| [实验方案、执行和分析](assets/templates/experiment.md) | `experiment E001` | experiment/E001.md |
+| [论文叙事和大纲](assets/templates/paper.md) | `paper` | paper/outline.md |
+
+编号和名称按项目替换，论文目录名沿用下载时的名称。每次实验简要追加到 results.md，需要详细设计或分析时才生成实验文档。同一实验后续进展写回原文档。
+
 ## 按需操作
 
 - 在项目根目录运行 `bash "<技能目录>/scripts/fetch-paper.sh" <arXiv-ID> [目录名]` 获取相关论文，第二个参数用 `--anchor` 可下载锚点。核对 PDF 和版本，源码缺失时以 PDF 为准。

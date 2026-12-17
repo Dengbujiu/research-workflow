@@ -27,8 +27,6 @@ put AGENTS.md      AGENTS.md
 put handoff.md     handoff.md
 put brainstorm.md  brainstorm.md
 put dataset.md     dataset.md
-put notes.md       anchor/notes.md
-put matrix.md      related_work/matrix.md
 put index.md       ideas/index.md
 put results.md     experiment/results.md
 put evaluation.md  experiment/evaluation.md

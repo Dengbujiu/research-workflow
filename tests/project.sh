@@ -7,12 +7,38 @@ cd "$tmp"
 bash "$scripts/init-project.sh" "科研 demo" >/dev/null
 cd "科研 demo"
 git init -q
-for f in AGENTS.md handoff.md brainstorm.md dataset.md anchor/notes.md related_work/matrix.md ideas/index.md experiment/{evaluation,results}.md; do
+for f in AGENTS.md handoff.md brainstorm.md dataset.md ideas/index.md experiment/{evaluation,results}.md; do
   test -s "$f"
   echo custom > "$f"
 done
-test -d paper && test -d 复现
-test ! -e ideas/I001.md
+test -d paper
+test -d 复现
+record() { bash "$scripts/new-record.sh" "$@" >/dev/null; }
+reject() { if record "$@" 2>/dev/null; then exit 1; fi; }
+paths=(anchor/notes.md related_work/P001/notes.md related_work/matrix.md 复现/base.md ideas/I001.md experiment/E001.md paper/outline.md)
+templates=(anchor-notes notes matrix reproduction idea experiment paper)
+for path in "${paths[@]}"; do test ! -e "$path"; done
+reject notes ../escape
+reject idea index
+reject experiment Results
+reject experiment evaluation
+reject anchor extra
+record anchor
+test ! -e related_work/matrix.md
+record notes P001
+record matrix
+record reproduction base
+record idea I001
+record experiment E001
+record paper
+for i in "${!paths[@]}"; do
+  cmp "$scripts/../assets/templates/${templates[i]}.md" "${paths[i]}"
+  echo custom > "${paths[i]}"
+done
+record anchor
+record experiment E001
+record notes P001
+grep -qx custom related_work/P001/notes.md
 for path in anchor/paper.pdf anchor/source/file.tex .research-local/server; do
   git check-ignore -q "$path"
 done
