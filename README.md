@@ -9,10 +9,27 @@
 核心想法很简单：**科研项目里人和 Agent 的协作，靠一套固定的文件结构来承载**——
 每个文档职责单一，每个新开的 Agent 窗口都知道先读什么、往哪写。
 
-## 安装
+## Codex 本地阅读与远程训练
+
+在 Git Bash 中安装定制分支（已有同名技能时先备份）
 
 ```bash
-git clone https://github.com/skJack/research-workflow.git ~/.claude/skills/research-workflow
+git clone -b feature/remote-research https://github.com/Dengbujiu/research-workflow.git ~/.codex/skills/research-workflow
+```
+
+在科研项目中直接对 Codex 说
+
+- $research-workflow 精读本地论文，整理复现条件，先不连接服务器。
+- $research-workflow 使用 SSH 别名 lab-gpu 和目录 /srv/projects/vision 检查环境，列出要同步的文件。
+- $research-workflow 同步已提交的 train.sh、src 和 configs，启动 vision-base-s42，记录版本。
+- $research-workflow 查看 vision-base-s42 状态，结束后取回指标并更新实验记录和交接文档。
+
+详见[远程操作指南](references/remote.md)。状态查询和回传按需执行，没有常驻监控程序。
+
+## Claude Code 安装
+
+```bash
+git clone -b feature/remote-research https://github.com/Dengbujiu/research-workflow.git ~/.claude/skills/research-workflow
 ```
 
 Cursor 用户放 `~/.cursor/skills/` 或 `.agents/skills/`。
